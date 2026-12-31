@@ -2,7 +2,7 @@
 'use strict';
 const FXN = [['noise', 'نويز إجرائي', 'يكسر اللون المسطّح'], ['normal', 'نورمال ماب', 'شقوق ونتوءات'], ['rough', 'خريطة الخشونة', 'لامع ومطفي وصدا'], ['ao', 'تظليل الزوايا', 'الفراغات والأركان'], ['soft', 'ظل ناعم', 'يتوسّع كل ما بعد'], ['sss', 'نفاذ الضو', 'الورق، العلم، الباراسول'], ['refl', 'انعكاس مستوي', 'البرك والبحر'], ['caust', 'كوستيك', 'ضو يرقص تحت الما'], ['rim', 'حافة فرينل', 'حاشية مضيئة'], ['fog', 'ضباب حجمي', 'أشعة بين الشجر'], ['bloom', 'توهّج', 'حول الأضواء'], ['aces', 'ACES سينمائي', 'توازن الضو']];
 const FX = Object.fromEntries(FXN.map(a => [a[0], { value: 1 }]));
-const FU = { fT: { value: 0 }, fWet: { value: .3 }, fRain: { value: 0 }, fNight: { value: 0 }, mT: { value: null }, mM: { value: new THREE.Matrix4() }, mK: { value: 0 }, mSky: { value: new THREE.Color() } };
+const FU = { fT: { value: 0 }, fWet: { value: .07 }, fRain: { value: 0 }, fNight: { value: 0 }, mT: { value: null }, mM: { value: new THREE.Matrix4() }, mK: { value: 0 }, mSky: { value: new THREE.Color() } };
 for (const k in FX) FU['x_' + k] = FX[k];
 
 // 5) ظل بنص ظل متغيّر: نحوّسو على الحاجز، ومن بعدو نحسبو عرض الحاشية
@@ -36,7 +36,7 @@ function enhance(m, k, name) {
     R('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n' + FX_GL);
     const amp = { floor: .3, wall: .26, metal: .2, cloth: .12, leaf: .3, shop: .12, plain: .22 }[k];
     let col = `fN0=fbm3(fW*${k === 'leaf' ? '.35' : k === 'floor' ? '.21' : '.33'});float fn1=fbm3(fW*${k === 'floor' ? '3.1' : '4.7'}+11.);fWe=0.;fPud=0.;`;
-    if (k === 'floor') col += 'float wd=distance(cameraPosition,fW);{float hh=fbm3(vec3(fW.xz*.16,1.7));fPud=smoothstep(.62-.2*fWet,.68-.17*fWet,hh)*step(.02,fWet)*smoothstep(130.,70.,wd);fWe=clamp(smoothstep(.5-.45*fWet,.72-.3*fWet,hh),0.,1.)*min(1.,fWet*1.6);}';
+    if (k === 'floor') col += 'float wd=distance(cameraPosition,fW);{float hh=fbm3(vec3(fW.xz*.16,1.7));fPud=smoothstep(.75-.33*fWet,.81-.3*fWet,hh)*step(.02,fWet)*smoothstep(130.,70.,wd);fWe=clamp(smoothstep(.5-.45*fWet,.72-.3*fWet,hh),0.,1.)*min(1.,fWet*1.6);}';
     col += `diffuseColor.rgb*=1.+x_noise*(${amp.toFixed(2)}*(fN0-.5)*2.+${(amp * .55).toFixed(3)}*(fn1-.5)*2.);`;
     if (k === 'floor') col += 'diffuseColor.rgb*=mix(vec3(1.),vec3(1.05,.98,.88),x_noise*smoothstep(.5,.75,fn(fW*.09+4.)));{float st=smoothstep(.70,.80,fn(fW*1.3+20.))*fn(fW*9.);diffuseColor.rgb*=1.-x_noise*.42*st;}diffuseColor.rgb*=mix(1.,.56,max(fWe*.8,fPud));';
     if (k === 'wall') col += '{float s1=fn(vec3((fW.x+fW.z)*2.3,fW.y*.13,(fW.x-fW.z)*2.3)),s2=fn(vec3((fW.x+fW.z)*6.1,fW.y*.32,(fW.x-fW.z)*6.1));diffuseColor.rgb*=1.-x_noise*(.3*smoothstep(.52,.9,s1)+.16*smoothstep(.6,.95,s2));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.93,.84,.7),x_noise*smoothstep(.5,.8,fN0)*.6);}';
