@@ -21,10 +21,11 @@ varying vec3 fW;uniform float fT,fWet,fRain,fNight,mK,x_noise,x_normal,x_rough,x
 float fh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm3(vec3 p){return fn(p)*.5+fn(p*2.03+7.)*.27+fn(p*4.1+3.)*.15+fn(p*8.3+1.)*.08;}
-float fcau(vec2 q){float s=0.;for(int i=0;i<3;i++){float k=float(i);vec2 r=q*(1.+k*.6)+vec2(fT*.35+k*3.,-fT*.28);s+=pow(1.-abs(sin(r.x+sin(r.y*1.3+fT*.6))*cos(r.y-cos(r.x*1.1-fT*.5))),6.);}return s;}
-vec3 fbump(vec3 n,float h,float k){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-k*g);}
+float fcau(vec2 q){float s=0.;for(int i=0;i<3;i++){float k=float(i);vec2 r=q*(1.+k*.6)+vec2(fT*.35+k*3.,-fT*.28);s+=pow(max(0.,1.-abs(sin(r.x+sin(r.y*1.3+fT*.6))*cos(r.y-cos(r.x*1.1-fT*.5)))),6.);}return s;}
+vec3 fbump(vec3 n,float h,float k){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);vec3 r=abs(d)*n-k*g;float l=dot(r,r);return l>1e-14&&l<1e14?r/sqrt(l):n;}
 float fn0s(vec3 p){return fbm3(p*2.3);}
 float fN0,fPud,fWe;`;
+const NANFIX = 'if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=diffuseColor.rgb*.25;if(any(isnan(outgoingLight)))outgoingLight=vec3(.02);outgoingLight=clamp(outgoingLight,0.,60.);';
 // k: floor أرض | wall حيط | metal معدن | cloth قماش | leaf ورق | shop محل | plain
 function enhance(m, k, name) {
   const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'fx-' + name;
@@ -47,7 +48,7 @@ function enhance(m, k, name) {
     const bs = { floor: 26, wall: 21, metal: 34, cloth: 60, leaf: 0, shop: 0, plain: 28 }[k], bk = { floor: .008, wall: .008, metal: .003, cloth: .004, plain: .006 }[k];
     if (bs) R('#include <normal_fragment_maps>', `vec3 fgn=normal;\n#include <normal_fragment_maps>\n{float fd=length(vViewPosition);normal=normalize(mix(fgn,normal,x_normal));if(fd<26.){float h=fn(fW*${bs.toFixed(1)})+.5*fn(fW*${(bs * 2.1).toFixed(1)});normal=fbump(normal,h,${bk}*x_normal*smoothstep(26.,6.,fd));}${k === 'floor' ? 'normal=normalize(mix(normal,fgn,fPud));if(fRain>.01&&fPud>.1){vec2 c=fW.xz*3.;vec2 i=floor(c),q=fract(c)-.5;float t0=fract(fT*1.4+fh(vec3(i,2.)));float d=length(q)-t0*.45;normal=normalize(normal+vec3(q.x,0.,q.y)*sin(d*46.)*exp(-abs(d)*22.)*(1.-t0)*2.*fRain);}' : ''}}`);
     // 6) نفاذ الضو  9) الحافة
-    let em = ''; if (k === 'cloth' || k === 'leaf') em += `\n#if NUM_DIR_LIGHTS>0\n{vec3 L=directionalLights[0].direction,V=normalize(vViewPosition);float b=pow(clamp(dot(V,-normalize(L+normal*.35)),0.,1.),${k === 'leaf' ? '2.' : '1.5'}),w=clamp(-dot(normal,L),0.,1.);totalEmissiveRadiance+=x_sss*diffuseColor.rgb*${k === 'leaf' ? 'vec3(1.05,1.15,.35)' : 'vec3(1.1,1.,.9)'}*directionalLights[0].color*(b*${k === 'leaf' ? '.3' : '.3'}+w*.1+.02);}\n#endif`;
+    let em = ''; if (k === 'cloth' || k === 'leaf') em += `\n#if NUM_DIR_LIGHTS>0\n{vec3 L=directionalLights[0].direction,V=normalize(vViewPosition);float b=pow(clamp(dot(V,-normalize(L+normal*.35+vec3(1e-5))),0.,1.),${k === 'leaf' ? '2.' : '1.5'}),w=clamp(-dot(normal,L),0.,1.);totalEmissiveRadiance+=x_sss*diffuseColor.rgb*${k === 'leaf' ? 'vec3(1.05,1.15,.35)' : 'vec3(1.1,1.,.9)'}*directionalLights[0].color*(b*${k === 'leaf' ? '.3' : '.3'}+w*.1+.02);}\n#endif`;
     if (k !== 'floor' && k !== 'shop') em += '\n#if NUM_DIR_LIGHTS>0\n{float r=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),4.);totalEmissiveRadiance+=x_rim*r*(diffuseColor.rgb*.6+.08)*directionalLights[0].color*' + ({ wall: '.03', leaf: '.05' }[k] || '.12') + ';}\n#endif';
     if (k === 'shop') em += SHOP_GL; if (em) R('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + em);
     // 7) انعكاس حقيقي في البرك  8) كوستيك على اللي تحت الما
@@ -57,14 +58,14 @@ if(fW.y<-.02)outgoingLight+=x_caust*diffuseColor.rgb*directionalLights[0].color*
 #endif
 if(fPud>.01){vec3 V=normalize(vViewPosition);float fr=.05+.95*pow(1.-clamp(dot(normal,V),0.,1.),5.);vec4 q=mM*vec4(fW,1.);vec2 u=q.xy/q.w;vec3 vn=normal-fgn;u+=vn.xy*.12;vec3 rf=mSky;if(mK>.01&&u.x>.0&&u.x<1.&&u.y>0.&&u.y<1.){vec3 c=texture2D(mT,u).rgb;rf=mix(mSky,c,mK*smoothstep(0.,.06,min(min(u.x,1.-u.x),min(u.y,1.-u.y))));}outgoingLight=mix(outgoingLight,rf,fPud*x_refl*clamp(fr*1.5+.12,0.,.88));}
 #include <opaque_fragment>`);
-    s.fragmentShader = f;
+    f = f.replace('#include <opaque_fragment>', NANFIX + '\n#include <opaque_fragment>'); s.fragmentShader = f;
   }; m.needsUpdate = true; return m;
 }
 // داخل المحل: غرفة محسوبة خلف الزجاج، بلا أي مجسم زايد
 const SHOP_GL = `
 {float gl=1.-smoothstep(.13,.3,texture2D(roughnessMap,vRoughnessMapUv).g);float id=floor(vMapUv.x*16.);float r1=fh(vec3(id,3.,1.)),r2=fh(vec3(id,7.,2.)),r3=fh(vec3(id,1.,9.));
 if(r1<.2&&vMapUv.y<.7){float l=fract(fW.y*9.);vec3 sh=mix(vec3(.42,.44,.45),vec3(.24,.33,.36),step(.5,r2))*(.62+.5*smoothstep(0.,.5,l)*smoothstep(1.,.6,l));sh*=1.-.35*x_noise*smoothstep(.45,.8,fn0s(fW));float in0=step(.06,fract(vMapUv.x*16.))*step(fract(vMapUv.x*16.),.94);diffuseColor.rgb=mix(diffuseColor.rgb,sh,in0);totalEmissiveRadiance*=1.-in0;gl*=1.-in0;}
-if(gl>.02&&distance(cameraPosition,fW)<140.){vec3 n=normalize(cross(dFdx(fW),dFdy(fW)));vec3 vd=normalize(fW-cameraPosition);if(dot(n,vd)>0.)n=-n;vec3 t=normalize(vec3(n.z,0.,-n.x));vec3 d=vec3(dot(vd,t)/2.2,vd.y/2.1,-dot(vd,n)/4.);vec3 o=vec3(fract(vMapUv.x*16.)*2.-1.,(vMapUv.y/.72)*2.-1.,0.);vec3 e=(vec3(sign(d.x),sign(d.y),1.)-o)/d;float k=min(min(e.x,e.y),e.z);vec3 h=o+d*k;
+if(gl>.02&&distance(cameraPosition,fW)<140.){vec3 n=normalize(cross(dFdx(fW),dFdy(fW)));vec3 vd=normalize(fW-cameraPosition);if(dot(n,vd)>0.)n=-n;vec3 t=normalize(vec3(n.z,0.,-n.x));vec3 d=vec3(dot(vd,t)/2.2,vd.y/2.1,max(.002,-dot(vd,n)/4.));d.xy=mix(d.xy,vec2(.0004),lessThan(abs(d.xy),vec2(.0004)));vec3 o=vec3(fract(vMapUv.x*16.)*2.-1.,(vMapUv.y/.72)*2.-1.,0.);vec3 e=(vec3(sign(d.x),sign(d.y),1.)-o)/d;float k=min(min(e.x,e.y),e.z);vec3 h=o+d*k;
 vec3 wall=mix(vec3(.62,.52,.38),vec3(.42,.5,.5),r2)*(.55+.45*r3),c;if(k==e.z){vec2 q=vec2(h.x*7.,(h.y+1.)*3.);vec2 i=floor(q),g=fract(q);float w=fh(vec3(i,id));vec3 pr=mix(mix(vec3(.75,.2,.14),vec3(.85,.65,.22),fract(w*7.)),mix(vec3(.2,.42,.33),vec3(.82,.8,.72),fract(w*13.)),fract(w*29.));float b=step(.12,g.x)*step(g.x,.55+.4*w)*step(.1,g.y)*step(g.y,.35+.5*w);c=mix(wall*.6*(g.y<.07?1.6:1.),pr,b*step(h.y,.62));}else if(k==e.y){c=d.y>0.?vec3(.7)+3.2*step(abs(h.x),.5)*step(.35,abs(fract(h.z*2.)-.5)):mix(vec3(.46,.4,.33),vec3(.24,.2,.17),mod(floor(h.x*5.)+floor(h.z*9.),2.));}else{vec2 q=vec2(h.z*8.,(h.y+1.)*3.);float w=fh(vec3(floor(q),id+4.));c=mix(wall*.75,vec3(.8,.6+.3*w,.35)*(.5+.5*w),step(.15,fract(q.x))*step(fract(q.y),.3+.5*w)*step(h.y,.5));}
 c*=mix(1.,.35,h.z);float on=step(.3,r3);
 #if NUM_DIR_LIGHTS>0
