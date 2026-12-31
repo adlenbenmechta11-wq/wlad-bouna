@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>ولاد بونة</title>
+<meta name="description" content="لعبة عالم مفتوح ثلاثية الأبعاد في المتصفح، على خريطة عنابة الحقيقية (بيانات OpenStreetMap).">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><ellipse cx='16' cy='19' rx='9' ry='11' fill='%23b5312c'/><path d='M16 9q2-6 8-5-1 6-8 5' fill='%235a8a3a'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b5312c;--sea:#14343a;--teal:#1f6b70;--lime:#f7ecd2;--gold:#f0b51e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--sea);color:var(--lime);font:700 16px/1.5 Cairo,Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;outline:0}button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:46px;padding:6px 20px;border-radius:6px;background:var(--teal)}button:focus-visible{outline:3px solid var(--gold)}
+h1,h2{font:400 clamp(64px,12vw,136px)/.95 Lalezar,Cairo,sans-serif;margin:0}h2{font-size:52px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:5vmin 7vmin;background:linear-gradient(270deg,rgba(20,52,58,.88) 0 24%,transparent 62%)}
+#menu p{max-width:25em;margin:0;font-size:18px;font-weight:500}#go{background:var(--red);font-size:26px;padding:8px 52px;align-self:flex-start}#go:disabled{opacity:.6}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:15px;font-weight:500}dt{font-weight:700;color:var(--gold);direction:ltr;text-align:right}dd{margin:0}
+#hud,#bub,#toasts{position:fixed;inset:0;pointer-events:none}#hud button,#hud #stick,#hud #dlg{pointer-events:auto}
+#tl{position:absolute;top:14px;right:14px;width:210px}#mini{display:block;width:210px;height:150px;border:4px solid var(--lime);border-radius:4px}#hpw{height:9px;background:#0007;margin-top:4px}#hpw i,#bar i,#cw i{display:block;height:100%;background:#58a35a}
+#info{position:absolute;top:12px;left:16px;text-align:left;text-shadow:0 2px 4px #000a}#cash{font:400 34px/1.1 Lalezar,Cairo;display:block}#info span{font-size:15px}
+#heat{display:flex;gap:4px;margin-top:6px;direction:ltr;opacity:0;transition:opacity .3s}#heat:not([data-n="0"]){opacity:1}#heat i{width:26px;height:10px;background:#0008;transform:skewX(-18deg)}#heat .on{background:#3f86ff;animation:b .5s infinite alternate}#heat .on:nth-child(odd){background:#ff4138}@keyframes b{to{opacity:.45}}
+#obj{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--lime);color:var(--sea);padding:6px 18px;border-radius:4px;max-width:min(440px,90vw);text-align:center}
+#time{position:absolute;top:62px;left:50%;transform:translateX(-50%);font:400 38px/1 Lalezar;text-shadow:0 2px 5px #000}#bar{position:absolute;top:106px;left:50%;transform:translateX(-50%);width:230px;text-align:center;text-shadow:0 1px 3px #000}#bar div,#cw{height:8px;background:#0008}#bar i{background:var(--gold)}
+#spd{position:absolute;bottom:20px;left:22px;text-shadow:0 2px 5px #000b;width:120px;text-align:left}#spv{font:400 58px/.9 Lalezar}#hint{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);background:var(--sea);padding:6px 18px;border-radius:4px;border-bottom:3px solid var(--gold);white-space:nowrap}
+#zone{position:absolute;bottom:22px;right:22px;font:400 40px/1 Lalezar;text-shadow:0 2px 8px #000c;opacity:0}#zone.in{animation:z 4.5s}@keyframes z{8%,75%{opacity:1}}
+#dlg{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:min(640px,94vw);background:var(--sea);border-right:0;padding:14px 22px;border-radius:6px;font-size:19px;cursor:pointer}#who{color:var(--gold);display:block;font:400 24px/1.2 Lalezar}#dlg small{opacity:.7;font-size:13px}
+#toasts{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:23vh}#toasts div{background:#14343ad9;padding:3px 16px;border-radius:4px;animation:t .25s}#toasts .big{background:none;font:400 clamp(38px,6vw,68px)/1.1 Lalezar;text-shadow:0 3px 12px #000c;text-align:center}@keyframes t{from{opacity:0;transform:translateY(8px)}}
+#bub b{position:absolute;top:0;left:0;background:#fff;color:#222;padding:1px 10px;border-radius:10px;font-size:14px;white-space:nowrap}
+#fade{position:fixed;inset:0;background:#0c1f23;display:grid;place-items:center;font:400 40px/1.3 Lalezar;text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .5s}#fade.on{opacity:1}
+.ov{position:fixed;inset:0;background:#14343af0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;overflow:auto}.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#map{padding:0;gap:0}#mapc{flex:1;width:100%;min-height:0;cursor:crosshair}#map .row{padding:8px;align-items:center}
+#btns{position:absolute;top:186px;right:14px;display:flex;gap:6px}#btns button{min-height:44px;padding:2px 14px;font-size:14px;background:#14343ac9}
+#stick,#tb{display:none;position:absolute}.touch #stick{display:grid;place-items:center;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;background:#14343a88;touch-action:none}#stick i{width:54px;height:54px;border-radius:50%;background:var(--lime)}.touch #tb{display:grid;grid-template-columns:repeat(3,62px);gap:8px;right:14px;bottom:22px}#tb button{height:58px;padding:0;font-size:14px;background:#14343ab8;touch-action:none}#tb .m{background:var(--red)}.touch #spd{bottom:166px}.touch #zone{bottom:166px}.touch #dlg{bottom:170px}.d{display:none}.drv .d{display:block}.drv .f{display:none}
+@media(max-width:700px){#tl,#mini{width:136px}#mini{height:104px}#btns{top:140px}#obj{top:200px;width:88vw}#time{top:250px}#bar{top:292px}#menu{background:linear-gradient(0deg,rgba(20,52,58,.94) 45%,transparent);justify-content:flex-end}#cash{font-size:27px}}
+.touch .kb{display:none}@media(max-height:480px){dl{display:none}h1{font-size:56px}#mini{height:90px}#btns{top:128px}}
+@media(prefers-reduced-motion:reduce){#heat .on,#toasts div{animation:none}}
+</style></head><body>
+<canvas id="c" tabindex="0"></canvas><div id="bub"></div>
+<div id="hud" hidden><div id="tl"><canvas id="mini"></canvas><div id="hpw"><i id="hp"></i></div></div><div id="btns"><button id="bmap">خريطة</button><button id="bpause">وقفة</button></div>
+<div id="info"><b id="cash"></b><span id="clk"></span> · <span>عنّاب <span id="fr" dir="ltr"></span></span><div id="heat" data-n="0"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div id="obj" hidden></div><div id="time" hidden></div><div id="bar" hidden><span id="bart"></span><div><i id="barv"></i></div></div><div id="hint" hidden></div><div id="zone"></div>
+<div id="spd" hidden><span id="spv">0</span> كم/سا<div id="cw"><i id="chp"></i></div></div>
+<div id="stick"><i></i></div><div id="tb"><button data-k="KeyR" class="d">راديو</button><button data-k="KeyT" class="d">طاكسي</button><button data-k="KeyG" class="d">ڤاراج</button><button data-k="KeyQ" class="f">سلّم</button><button data-k="KeyF" class="f">ادفع</button><button data-k="KeyC">كاميرا</button><button data-k="KeyX" class="d">كابراج</button><button data-k="KeyH" class="d">كلاكسون</button><button data-k="Space"><span class="d">فران</span><span class="f">نقّز</span></button><button data-k="KeyE" class="m">E</button></div>
+<div id="dlg" hidden><span id="who"></span><span id="txt"></span><br><small>E أو كليك باش تكمل</small></div></div>
+<div id="toasts"></div>
+<main id="menu"><h1>ولاد بونة</h1><p>زينو، ليفرور من الكور، ومدينة كاملة قدامو. سوق في الكورنيش، اطلع لسرايدي، واشعل منارة راس الحمراء.</p><button id="go" disabled>نبنيو في عنابة…</button>
+<dl class="kb"><dt>↑ ↓ ← →</dt><dd>المشي والسياقة (ولا ZQSD / WASD)</dd><dt>E</dt><dd>اركب، اهبط، ابدا مهمة</dd><dt>Space</dt><dd>نقّز، ولا فران اليد</dd><dt>Shift</dt><dd>اجري، ولا كابراج بالموطو</dd><dt>F · Q</dt><dd>ادفع · سلّم على الناس</dd><dt>H · R · T</dt><dd>كلاكسون · راديو · خدمة طاكسي</dd><dt>M · C · P</dt><dd>خريطة · كاميرا · وقفة</dd></dl></main>
+<div id="pause" class="ov" hidden><h2>وقفة قهوة</h2><span id="stat"></span><button id="res">كمّل اللعب</button><div class="row"><button id="snd">الصوت: شاعل</button><button id="qual">الصورة: عالية</button><button id="reset">ابدا من جديد</button></div></div>
+<div id="map" class="ov" hidden><canvas id="mapc"></canvas><div class="row"><span>كليكي على الخريطة باش تدير طريق · © OpenStreetMap</span><button id="mtaxi" hidden>روح بالطاكسي (200 دج)</button><button id="mclose">ارجع للعبة</button></div></div>
+<div id="fade"></div>
+<script src="vendor/three.min.js"></script><script src="js/annaba-data.js"></script><script src="js/world.js"></script><script src="js/models.js"></script><script src="js/game.js"></script>
+</body></html>
