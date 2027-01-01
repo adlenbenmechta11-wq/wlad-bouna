@@ -309,7 +309,7 @@ function dropChunk(k) { const c = chunks.get(k); scene.remove(c.g); c.g.traverse
 const chB = new Map(); let chunkIdx, RAD = 3, farBox = { value: new T.Vector4(0, 0, 0, 0) }, curI = 1e9, curJ = 1e9;
 // كل فريم نبنيو مربع واحد؛ البعيد يتشاف بمجسمات خفيفة وتتخبى وين كاين القريب
 let JOB = null; function stream(x, z, all) {
-  const I = Math.floor(x / CS), J = Math.floor(z / CS); let best = null, bd = 1e9, miss = 0; if (all && JOB) { JOB = null; buckets = new Map(); DET = 0; }
+  const I = Math.floor(x / CS), J = Math.floor(z / CS); let best = null, bd = 1e9, miss = 0; if (all && JOB) { JOB = null; buckets = new Map(); DET = 0; } if (all) for (const [k, c] of chunks) if (Math.abs(c.I - I) > RAD || Math.abs(c.J - J) > RAD) dropChunk(k);
   for (let i = I - RAD; i <= I + RAD; i++) for (let j = J - RAD; j <= J + RAD; j++) { const k = hk(i, j); if (chunks.has(k)) continue; if (all) makeChunk(i, j); else { miss++; if (!JOB) { const d = hyp((i + .5) * CS - x, (j + .5) * CS - z); if (d < bd) { bd = d; best = [i, j]; } } } }
   if (best) JOB = { g: chunkGen(...best), s: seed, d: bd }; if (JOB && !all) { const t0 = performance.now(), sv = seed, lim = miss > RAD * 4 ? 14 : 5; seed = JOB.sd ?? seed; while (performance.now() - t0 < lim) if (JOB.g.next().done) { JOB = null; break; } if (JOB) { JOB.sd = seed; } seed = sv; }
   for (const c of chunks.values()) if (c.g.userData.det) { const d = hyp((c.I + .5) * CS - x, (c.J + .5) * CS - z) < 275; if (c.dv !== d) { c.dv = d; for (const m of c.g.userData.det) m.visible = d; } }
