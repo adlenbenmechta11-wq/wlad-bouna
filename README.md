@@ -50,20 +50,24 @@
 - «SHC MC Free Promotion Car» — denniswoo1993 (Sketchfab): السبور R والكروس X (معدّلين في الأبعاد)
 - «Gourami - Luxury Saloon» — ministephen (Sketchfab): سيبوس
 - «Generic USA/EU Station wagon» — anserkon (Sketchfab): العايلية
+- «[TOYOTA BUS ALGERIAN](https://sketchfab.com/3d-models/toyota-bus-algerian-0ec53cdeaf364a62b0a800a24fcc9725)» (كار الفيلاج) · «[toyota hilux algerian police](https://sketchfab.com/3d-models/toyota-hilux-algerian-police-296c9409b91e457795ca717d124e4815)» (الدورية) · «[renault symbol](https://sketchfab.com/3d-models/renault-symbol-7d736e64ef74426f99b5ea2c4faf241e)» (الشعبية) — [Belmihoub](https://sketchfab.com/belmihoubm1)، [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)، معدّلين: مخفّفين، مصغّرين للقياس، وبلا شعارات
 - «Car Concept» — Eric Chadwick, Darmstadt Graphics Group GmbH / Khronos glTF Sample Assets
 
 - «SPY-HYPERSPORT» — Amvall.Vall · «Motorcycle» — Silas6 (Sketchfab)
 
 السكوترات الأربعة (النحلة، التونيك تاع الحومة، الغول 200، الماكسي بونة) واللبسات والملعب والأعلام والبانكارطات والغنية تاع المدرجات مخدومين من الصفر لهذه اللعبة.
 
-الدورية 4×4 والصباط والموطوات الأربعة منحوتين من الصفر خصيصًا للعبة، بلا أي علامة تجارية.
+الصباط والموطوات الأربعة منحوتين من الصفر خصيصًا للعبة، بلا أي علامة تجارية.
 
 ## خريطة عنابة
 - أشكال البنايات: © مساهمو OpenStreetMap و [Overture Maps](https://overturemaps.org) (ODbL 1.0)، فيها Microsoft ML Buildings و Google Open Buildings.
 - علو البنايات: [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (CC BY 4.0)، معالجة ومبسطة.
 - أسامي المحلات: Overture Maps Places (CDLA Permissive 2.0).
-- السيارات (الفورقونات، الدورية) والصباط والموطوات الأربعة: منحوتين من الصفر للعبة.
+- الفورقونات والصباط والموطوات الأربعة: منحوتين من الصفر للعبة.
 
 مراجع الشكل والمقاسات (ملاحظة بالعين فقط، بلا نقل مجسمات ولا صور): صور Esri World Imagery، خرائط OpenStreetMap، وفيديوهات وتصاور عامة لمدينة عنابة.
 
-بلاكات المارشي مرسومة للعبة بخط Aref Ruqaa وEl Messiri (SIL OFL 1.1).
+البلاكات ولوحات الإشهار (`assets/signs/*.png`) مرسومة للعبة بخطوط Aref Ruqaa، El Messiri، Cairo، Lalezar، Reem Kufi، Changa، Barlow Condensed وOswald (SIL OFL 1.1).
+
+## لوحات الإشهار للسبونسر
+باش تحط إشهار: بدّل الصورة بنفس الاسم ونفس المقاس — `ad1.png` و`ad2.png` (1536×1024، لوحة 4×3)، `ad3.png` (768×1152، لوحة رصيف)، `ad4.png` (2048×682، اللوحة العملاقة). البلايص في `js/jwar.js` (القائمة `ADL`).
