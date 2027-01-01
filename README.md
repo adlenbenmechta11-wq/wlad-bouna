@@ -45,7 +45,7 @@
 المجسمات التالية معدّلة (تبسيط، ألوان، لوحات) ومستعملة برخصة **CC BY 4.0**:
 
 - «Milano '95»، «Kiri '10»، «Kiri '86»، «Urban '10»، «Conquer '89 Pickup»، «LCT 3000 '07» — Daniel Zhabotinsky (Sketchfab)
-- «Generic passenger car pack» — Comrade1280 (Sketchfab): القطوسة، العايلية، الطويلة، الفورقونات
+- «Generic passenger car pack» — Comrade1280 (Sketchfab): القطوسة، العايلية، الطويلة، الفورقونات، الشعبية
 - «Car Concept» — Eric Chadwick, Darmstadt Graphics Group GmbH / Khronos glTF Sample Assets
 
 - «SPY-HYPERSPORT» — Amvall.Vall · «Motorcycle» — Silas6 (Sketchfab)
