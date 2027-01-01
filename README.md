@@ -63,3 +63,5 @@
 - علو البنايات: [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (CC BY 4.0)، معالجة ومبسطة.
 - أسامي المحلات: Overture Maps Places (CDLA Permissive 2.0).
 - السيارات (الفورقونات، الدورية) والصباط والموطوات الأربعة: منحوتين من الصفر للعبة.
+
+مراجع الشكل والمقاسات (ملاحظة بالعين فقط، بلا نقل مجسمات ولا صور): صور Esri World Imagery، خرائط OpenStreetMap، وفيديوهات وتصاور عامة لمدينة عنابة.
