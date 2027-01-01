@@ -135,7 +135,7 @@ function cyl(x, y, z, r1, r2, h, c, n = 14, mat = 'plain') { const k = (r1 / r2)
 const cone = (x, y, z, r, h, c, n = 14, ry = 0) => { const [a, b] = lw(x, z); bucket('plain').geom(new T.ConeGeometry(r, h, n), mtx(a, y + h / 2, b, 1, 1, 1, ry + LO.r), col(c)); };
 const para = (x, y, z, r, h, c, n = 8) => { const g = new T.ConeGeometry(r, h, n * 3, 3, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), q = hyp(p.getX(i), p.getZ(i)) / r; p.setY(i, p.getY(i) - Math.abs(Math.sin(a * n / 2)) * -.1 * q + (1 - q) * q * .12); } g.computeVertexNormals(); const [a, b] = lw(x, z); bucket('cloth').geom(g, mtx(a, y + h / 2, b, 1, 1, 1, LO.r), col(c)); }, dome = (x, y, z, r, c, sy = 1, mat = 'plain') => { const [a, b] = lw(x, z); bucket(mat).geom(gDome, mtx(a, y, b, r, r * sy, r), col(c)); };
 const colK = new Set(), lcolO = (x, z, hx, hz, top) => { const [a, b] = lw(x, z), k = Math.round(a * 5) + ',' + Math.round(b * 5); if (colK.has(k)) return; colK.add(k); addCol(a, b, hx, hz, LO.r, top); }; const lcol = (x, z, hx, hz, top) => { const [a, b] = lw(x, z); addCol(a, b, hx, hz, LO.r, top); };
-function flush1(parent, k, m) { if (!m.p.length) return; const d = k.endsWith('~'), n = d ? k.slice(0, -1) : k, g = new T.Mesh(m.build(), mats[n]); g.receiveShadow = true; g.castShadow = !d && !/skin|road|walk|pave|cob|mark|glow|ground|graf/.test(n); g.matrixAutoUpdate = false; if (n === 'mark') g.renderOrder = 2; if (d) (parent.userData.det ||= []).push(g); parent.add(g); }
+function flush1(parent, k, m) { if (!m.p.length) return; const d = k.endsWith('~'), n = d ? k.slice(0, -1) : k, g = new T.Mesh(m.build(), mats[n]); g.receiveShadow = true; g.castShadow = !d && !/skin|vit|prc|road|walk|pave|cob|mark|glow|ground|graf/.test(n); g.matrixAutoUpdate = false; if (n === 'mark') g.renderOrder = 2; if (d) (parent.userData.det ||= []).push(g); parent.add(g); }
 function flush(parent) { for (const [k, m] of buckets) flush1(parent, k, m); buckets = new Map(); }
 
 // ---------- الكورنيش: نحوّسو على البحر من كل طريق ----------
@@ -231,7 +231,7 @@ function medBits(e, mx, mz, ux, uz) {
 }
 function roadsIn(x0, z0) {
   const S = new Set(), J = new Set(), lamps = [], rocks = roadsIn.rocks = [], lb = roadsIn.lb = [], ar = roadsIn.ar = []; roadsIn.vine = []; roadsIn.pot = []; for (let i = Math.floor(x0 / EH); i <= (x0 + CS) / EH; i++) for (let j = Math.floor(z0 / EH); j <= (z0 + CS) / EH; j++) for (const e of ehash.get(hk(i, j)) || []) { const mx = (e.a.x + e.b.x) / 2, mz = (e.a.z + e.b.z) / 2; if (mx >= x0 && mx < x0 + CS && mz >= z0 && mz < z0 + CS) S.add(e); }
-  for (const e of S) { if (e.gone) continue;
+  for (const e of S) { if (e.gone || e.hid) continue;
     const mx = (e.a.x + e.b.x) / 2, mz = (e.a.z + e.b.z) / 2, urb = gtype(mx, mz), hi = (e.a.h + e.b.h) / 2 - rawH(mx, mz) > 2.4 || e.br, ux = (e.b.x - e.a.x) / e.len, uz = (e.b.z - e.a.z) / e.len; J.add(e.a); J.add(e.b);
     if (e.med) { strip('cob', e, 0, e.w + .95, .06, e.c === 10 ? WHITE : col('#efe3d0'), 2.6); medBits(e, mx, mz, ux, uz); continue; }
     if (!e.dr) { if (e.c === 12) strip('road', e, 0, e.w, .05, ASPH2); else strip('walk', e, 0, e.w, .05, PATH, 3); continue; }
