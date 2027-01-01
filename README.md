@@ -45,7 +45,7 @@
 المجسمات التالية معدّلة (تبسيط، ألوان، لوحات) ومستعملة برخصة **CC BY 4.0**:
 
 - «Milano '95»، «Kiri '10»، «Kiri '86»، «Urban '10»، «Conquer '89 Pickup»، «LCT 3000 '07» — Daniel Zhabotinsky (Sketchfab)
-- «Generic passenger car pack» — Comrade1280 (Sketchfab): القطوسة، العايلية، الطويلة، الفورقونات، الشعبية
+- «Generic passenger car pack» — Comrade1280 (Sketchfab): العايلية، الطويلة
 - «Car Concept» — Eric Chadwick, Darmstadt Graphics Group GmbH / Khronos glTF Sample Assets
 
 - «SPY-HYPERSPORT» — Amvall.Vall · «Motorcycle» — Silas6 (Sketchfab)
@@ -53,3 +53,9 @@
 السكوترات الأربعة (النحلة، التونيك تاع الحومة، الغول 200، الماكسي بونة) واللبسات والملعب والأعلام والبانكارطات والغنية تاع المدرجات مخدومين من الصفر لهذه اللعبة.
 
 الدورية 4×4 والصباط والموطوات الأربعة منحوتين من الصفر خصيصًا للعبة، بلا أي علامة تجارية.
+
+## خريطة عنابة
+- أشكال البنايات: © مساهمو OpenStreetMap و [Overture Maps](https://overturemaps.org) (ODbL 1.0)، فيها Microsoft ML Buildings و Google Open Buildings.
+- علو البنايات: [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (CC BY 4.0)، معالجة ومبسطة.
+- أسامي المحلات: Overture Maps Places (CDLA Permissive 2.0).
+- السيارات (الشعبية، القطوسة، الفورقونات، الدورية) والصباط والموطوات الأربعة: منحوتين من الصفر للعبة.
