@@ -26,6 +26,8 @@
 - `js/annaba-data.js` بيانات المدينة: طرقات، بنايات، ارتفاعات
 - `js/fx.js` الـ12 تقنية الرسومية
 - `js/world.js` العالم، الخامات، المعالم، السماء والبحر
+- `js/fanar.js` الفنار (راس الحمراء)
+- `js/brahim.js` مسجد سيدي إبراهيم و«I ♥ ANNABA»
 - `js/models.js` الناس، السيارات والموطوات
 - `js/game.js` السياقة، المهمات، الشرطة، الصوت والصورة
 
@@ -38,14 +40,16 @@
 - محرك الرسم: three.js، رخصة MIT
 - الأونلاين: PeerJS، رخصة MIT
 
-السيارات والموطوات والشخصيات والقصة والموسيقى والأصوات أصلية، وما تمثل حتى ماركة حقيقية. البنايات اللي ناقصة في OpenStreetMap وسط البلاد القديمة، وعلو أغلب البنايات، تقديرية.
+القصة والموسيقى والأصوات أصلية، والسيارات بلا شعارات ولا أسامي ماركات حقيقية (مصادرها تحت). البنايات اللي ناقصة في OpenStreetMap وسط البلاد القديمة، وعلو أغلب البنايات، تقديرية.
 
 ## الموارد الخارجية (رخص حرة)
 
 المجسمات التالية معدّلة (تبسيط، ألوان، لوحات) ومستعملة برخصة **CC BY 4.0**:
 
-- «Milano '95»، «Kiri '10»، «Kiri '86»، «Urban '10»، «Conquer '89 Pickup»، «LCT 3000 '07» — Daniel Zhabotinsky (Sketchfab)
-- «Generic passenger car pack» — Comrade1280 (Sketchfab): العايلية، الطويلة
+- «Ace '11»، «Milano '95»، «Kiri '10»، «Kiri '86»، «Urban '10»، «Conquer '89 Pickup»، «LCT 3000 '07» — Daniel Zhabotinsky (Sketchfab)
+- «SHC MC Free Promotion Car» — denniswoo1993 (Sketchfab): السبور R والكروس X (معدّلين في الأبعاد)
+- «Gourami - Luxury Saloon» — ministephen (Sketchfab): سيبوس
+- «Generic USA/EU Station wagon» — anserkon (Sketchfab): العايلية
 - «Car Concept» — Eric Chadwick, Darmstadt Graphics Group GmbH / Khronos glTF Sample Assets
 
 - «SPY-HYPERSPORT» — Amvall.Vall · «Motorcycle» — Silas6 (Sketchfab)
@@ -58,4 +62,4 @@
 - أشكال البنايات: © مساهمو OpenStreetMap و [Overture Maps](https://overturemaps.org) (ODbL 1.0)، فيها Microsoft ML Buildings و Google Open Buildings.
 - علو البنايات: [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (CC BY 4.0)، معالجة ومبسطة.
 - أسامي المحلات: Overture Maps Places (CDLA Permissive 2.0).
-- السيارات (الشعبية، القطوسة، الفورقونات، الدورية) والصباط والموطوات الأربعة: منحوتين من الصفر للعبة.
+- السيارات (الفورقونات، الدورية) والصباط والموطوات الأربعة: منحوتين من الصفر للعبة.
