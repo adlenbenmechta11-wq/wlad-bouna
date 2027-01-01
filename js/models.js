@@ -162,6 +162,8 @@ function ride(hm, v, helmet, side = 1) {
 }
 
 // ---------- هياكل السيارات: مجسمات برخصة CC-BY (شوف README) ----------
+// تعديل الكرسي: [لقدام، للفوق] باش السائق يجي قبالة الزاجة
+const SEAT = { old: [.4, -.08], pickup: [.56, -.04], fourg: [.5, .02], van: [.52, .06], break: [.3, -.16], liv: [.4, .05], simb: [.3, .02], suv: [.38, .02], hatch: [.46, .05], citad: [.34, .04], sedan: [.4, -.08], famil: [.58, .06] };
 async function loadCars() {
   TYPES.old = { ...TYPES.sedan, k: 'old', n: 'العزيزة', max: 37, acc: 5.6, gl: null };
   for (const [k, b, n, max, acc] of [['simb', 'sedan', 'الشعبية', 45, 6.8], ['citad', 'hatch', 'القطوسة', 39, 6.2], ['famil', 'suv', 'العايلية', 43, 6.4], ['break', 'hatch', 'السبور R', 47, 7.4], ['liv', 'suv', 'الكروس X', 47, 7.4], ['fourg', 'suv', 'الفورقونات', 38, 5.4], ['poly', 'suv', 'الدورية 4×4', 47, 7.6]]) TYPES[k] = { ...TYPES[b], k, n, max, acc, gl: null, ym: k === 'fourg' || k === 'poly' ? 1 : 0 }; TYPES.hatch.ym = 1;
@@ -172,7 +174,7 @@ async function loadCars() {
     const hl = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), o = 4 + hl, G = {};
     for (const n in H.g) { const m = H.g[n], g = new T.BufferGeometry(), q = new Int16Array(buf, o + m.p, m.n * 4), v = new Float32Array(m.n * 3), nr = new Int8Array(buf, o + m.nr, m.n * 4), e = new Uint8Array(m.n * 4); for (let i = 0; i < m.n; i++) { for (let j = 0; j < 3; j++) v[i * 3 + j] = q[i * 4 + j] / 32767 * m.s; e[i * 4] = nr[i * 4 + 3] === 60 ? 255 : 0; e[i * 4 + 1] = nr[i * 4 + 3] === 120 ? 255 : 0; e[i * 4 + 2] = nr[i * 4 + 3] === 30 ? 255 : 0; }
       g.setAttribute('position', new T.BufferAttribute(v, 3)); g.setAttribute('normal', new T.BufferAttribute(nr, 4, true)); g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(buf, o + m.uv, m.n * 2), 2, true)); g.setAttribute('em', new T.BufferAttribute(e, 4, true)); g.setIndex(new T.BufferAttribute(m.n > 65535 ? new Uint32Array(buf, o + m.ix, m.i) : new Uint16Array(buf, o + m.ix, m.i), 1)); g.computeBoundingSphere(); G[n] = g; }
-    if (k === 'van') H.S[1] -= .22; const [sx, sy, sz] = H.S; Object.assign(t, { gl: G, map, L: H.L, W: Math.min(H.W, 2.1), H: H.H, wp: H.wp, wz: (H.wp[0][2] - H.wp[1][2]) / 2, wr: H.wp[0][3], cx: Math.max(.01, sx), s: [sx, sy - .4, sz - .55], h: [.17, sy + .02, sz - .02], f: [.12, sy - .6, sz + .36] });
+    if (k === 'van') H.S[1] -= .22; const [sx, sy, sz] = H.S; Object.assign(t, { gl: G, map, L: H.L, W: Math.min(H.W, 2.1), H: H.H, wp: H.wp, wz: (H.wp[0][2] - H.wp[1][2]) / 2, wr: H.wp[0][3], cx: Math.max(.01, sx), s: (d => [sx, sy - .4 + d[1], sz - .55 + d[0]])(SEAT[k] || [0, 0]), h: [.17, sy + .02, sz - .02], f: [.12, sy - .6, sz + .36] });
     t.wm = glAtlas(t, { uBr: { value: 0 } });
   }));
 }
