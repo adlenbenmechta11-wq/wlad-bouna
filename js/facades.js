@@ -39,7 +39,7 @@ function colonExtra(b, P, L, N, g, nb, fl, shop, arc, i) {
   if (shop && !arc) { const k = Math.max(1, Math.round(L / 4.4)); for (let j = 0; j < k; j++) { const h = hash2(b.cx + j * 3.1, b.cz + i * 7.7); if (h > .62) continue; const s = (j + .5) / k, D = 1.3 + h, w = L / k * .9, c = col(AWN[Math.floor(hash2(h * 97, j + i) * 8)]), y = Math.min(g - .5, wallY(P, s) + 3.0), A = (u, hh, o) => P(s + u * w / 2 / L, hh, o); bucket('cloth').quad([A(-1, y, .08), A(1, y, .08), A(1, y - D * .32, D), A(-1, y - D * .32, D)], [N[0] * .3, .95, N[2] * .3], c, [0, 0, 1, 0, 1, 1, 0, 1]); bucket('cloth').quad([A(-1, y - D * .32, D), A(1, y - D * .32, D), A(1, y - D * .32 - .24, D), A(-1, y - D * .32 - .24, D)], N, c, [0, 0, 1, 0, 1, 1, 0, 1]); } }
 }
 // سوق البلاد: طوابل سلعة وباراسولات، وخيوط الضو بين العمارات
-const inBlad = (x, z) => hyp((x + 70) / 1.15, z - 210) < 470;
+const inBlad = (x, z) => hyp((x + 70) / 1.15, z - 210) < 470 && !(x > 188 && x < 470 && z < -128 && z > -340);
 function bladIn(x0, z0, S) {
   const GC = ['#8e3a30', '#b98d4a', '#4b6a50', '#3f5f7c', '#c9c2b2', '#6d4358', '#a9683c', '#2b3034']; for (const e of S) {
     if (!e.dr || e.med || e.br || e.c < 5 || e.len < 9) continue; const mx = (e.a.x + e.b.x) / 2, mz = (e.a.z + e.b.z) / 2; if (!inBlad(mx, mz)) continue; const ux = (e.b.x - e.a.x) / e.len, uz = (e.b.z - e.a.z) / e.len, mk = noise(mx * .006 + 3, mz * .006 + 8);
