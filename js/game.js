@@ -184,7 +184,7 @@ function pedStep(p, tx, tz, sp, dt) {
   p.stk = 0; p.h += angD(p.h, want) * Math.min(1, dt * 7); const al = Math.max(0, Math.cos(angD(p.h, want))), m = Math.min(L, 1) * sp * al; p.v = lerp(p.v || 0, m, Math.min(1, dt * 6)); p.x += Math.sin(p.h) * p.v * dt; p.z += Math.cos(p.h) * p.v * dt; return p.v;
 }
 function tickPeds(dt) {
-  const me = pos(); if (peds.length < (touch ? 15 : 26) && R1() < .25) { const c = hyp(me.x - 121, me.z - 100) < 230 && R1() < .5, L0 = eAt(me.x + (R1() - .5) * 200, me.z + (R1() - .5) * 200).filter(e => e.c >= 3 && e.c <= 13 && !e.br), e = c ? COURS : L0.length ? rpick(L0) : null; if (!e) return tickPeds2(dt, me); const t = R1(), x = lerp(e.a.x, e.b.x, t), z = lerp(e.a.z, e.b.z, t), d = hyp(x - me.x, z - me.z); if (d < 110 && d > (clock0 < 3 ? 6 : 38)) { const p = spawnPed(x, z); if (p) { p.e = e; p.t = t; } } }
+  const me = pos(); if (peds.length < (touch ? 15 : q > 1 && hyp(me.x - 40, me.z - 170) < 420 ? 37 : 26) && R1() < .25) { const c = hyp(me.x - 121, me.z - 100) < 230 && R1() < .5, L0 = eAt(me.x + (R1() - .5) * 200, me.z + (R1() - .5) * 200).filter(e => e.c >= 3 && e.c <= 13 && !e.br), e = c ? COURS : L0.length ? rpick(L0) : null; if (!e) return tickPeds2(dt, me); const t = R1(), x = lerp(e.a.x, e.b.x, t), z = lerp(e.a.z, e.b.z, t), d = hyp(x - me.x, z - me.z); if (d < 110 && d > (clock0 < 3 ? 6 : 38)) { const p = spawnPed(x, z); if (p) { p.e = e; p.t = t; } } }
   tickPeds2(dt, me);
 }
 function tickPeds2(dt, me) {
