@@ -2,7 +2,7 @@
 'use strict';
 const FXN = [['noise', 'نويز إجرائي', 'يكسر اللون المسطّح'], ['normal', 'نورمال ماب', 'شقوق ونتوءات'], ['rough', 'خريطة الخشونة', 'لامع ومطفي وصدا'], ['ao', 'تظليل الزوايا', 'الفراغات والأركان'], ['soft', 'ظل ناعم', 'يتوسّع كل ما بعد'], ['sss', 'نفاذ الضو', 'الورق، العلم، الباراسول'], ['refl', 'انعكاس مستوي', 'البرك والبحر'], ['caust', 'كوستيك', 'ضو يرقص تحت الما'], ['rim', 'حافة فرينل', 'حاشية مضيئة'], ['fog', 'ضباب حجمي', 'أشعة بين الشجر'], ['bloom', 'توهّج', 'حول الأضواء'], ['aces', 'ACES سينمائي', 'توازن الضو']];
 const FX = Object.fromEntries(FXN.map(a => [a[0], { value: 1 }]));
-const FU = { fT: { value: 0 }, fWet: { value: .07 }, fRain: { value: 0 }, fNight: { value: 0 }, mT: { value: null }, mM: { value: new THREE.Matrix4() }, mK: { value: 0 }, mSky: { value: new THREE.Color() } };
+const FU = { fT: { value: 0 }, fWet: { value: 0 }, fRain: { value: 0 }, fNight: { value: 0 }, mT: { value: null }, mM: { value: new THREE.Matrix4() }, mK: { value: 0 }, mSky: { value: new THREE.Color() } };
 for (const k in FX) FU['x_' + k] = FX[k];
 
 // 5) ظل بنص ظل متغيّر: نحوّسو على الحاجز، ومن بعدو نحسبو عرض الحاشية
@@ -11,8 +11,8 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
       if ( shadowRadius < 0.5 ) { shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ); }
       else {
         float zb = 0.0, nb = 0.0;
-        for ( int i = 0; i < 12; i ++ ) { float r = sqrt( ( float( i ) + 0.5 ) / 12.0 ), a = float( i ) * 2.39996 + ang; float d = unpackRGBAToDepth( texture2D( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * r * 0.0075 ) ); if ( d < shadowCoord.z ) { zb += d; nb += 1.0; } }
-        if ( nb > 0.0 ) { float w = clamp( ( shadowCoord.z - zb / nb ) * 0.105, 0.00042, 0.0075 ); shadow = 0.0; for ( int i = 0; i < 22; i ++ ) { float r = sqrt( ( float( i ) + 0.5 ) / 22.0 ), a = float( i ) * 2.39996 + ang; shadow += texture2DCompare( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * r * w, shadowCoord.z - w * 0.12 ); } shadow /= 22.0; }
+        for ( int i = 0; i < 16; i ++ ) { float r = i < 7 ? 0.05 + 0.032 * float( i ) : sqrt( ( float( i ) - 6.5 ) / 9.0 ), a = float( i ) * 2.39996 + ang; float d = unpackRGBAToDepth( texture2D( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * r * 0.0075 ) ); if ( d < shadowCoord.z ) { zb += d; nb += 1.0; } }
+        { float w = nb > 0.0 ? clamp( ( shadowCoord.z - zb / nb ) * 0.105, 0.00042, 0.0075 ) : 0.0014; if ( nb < 6.0 ) w = min( w, 0.0009 + nb * 0.0004 ); shadow = 0.0; for ( int i = 0; i < 22; i ++ ) { float r = sqrt( ( float( i ) + 0.5 ) / 22.0 ), a = float( i ) * 2.39996 + ang; shadow += texture2DCompare( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * r * w, shadowCoord.z - w * 0.12 ); } shadow /= 22.0; }
       }
     #elif defined( SHADOWMAP_TYPE_PCF )`);
 
