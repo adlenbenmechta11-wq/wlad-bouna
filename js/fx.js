@@ -26,6 +26,47 @@ vec3 fbump(vec3 n,float h,float k){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPo
 float fn0s(vec3 p){return fbm3(p*2.3);}
 float fN0,fPud,fWe;`;
 const NANFIX = 'if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=diffuseColor.rgb*.25;if(any(isnan(outgoingLight)))outgoingLight=vec3(.02);outgoingLight=clamp(outgoingLight,0.,60.);';
+// واجهات البنايات: شبابيك غارقة في الحيط، بيوت حقيقية وراهم، برسيانات ولوان تتبدل من دار لدار، أبواب ڤاراجات، وجير قديم
+const FAC = new Set(['colon', 'old', 'cite', 'villa', 'riv', 'brq']), facPl = { value: null };
+const FAC_GL = `
+{float fd0=distance(cameraPosition,fW);vec2 cu=vMapUv*4.;vec2 ci=floor(cu),cf=fract(cu);float h1=fh(vec3(ci,1.)),h2=fh(vec3(ci,23.)),h3=fh(vec3(ci,57.)),bid=fh(vec3(floor(cu.x/64.),9.,2.)),b2=fh(vec3(floor(cu.x/64.),4.,8.));
+vec3 vd=normalize(fW-cameraPosition);vec3 wn=(vec4(vNormal,0.)*viewMatrix).xyz;wn.y=0.;wn=normalize(wn+vec3(1e-6));if(dot(wn,vd)>0.)wn=-wn;
+vec3 p1=-dFdx(vViewPosition),p2=-dFdy(vViewPosition);vec2 d1=dFdx(vMapUv),d2=dFdy(vMapUv);float det=d1.x*d2.y-d1.y*d2.x;det=abs(det)<1e-12?1e-12:det;vec3 tu=(p1*d2.y-p2*d1.y)/det,tv=(p2*d1.x-p1*d2.x)/det;float mu=clamp(length(tu),4.,40.),mv=clamp(length(tv),4.,40.);{vec3 tw=(vec4(tu,0.)*viewMatrix).xyz;tu=vec3(wn.z,0.,-wn.x);if(dot(tw,tu)<0.)tu=-tu;}
+vec3 dv=vec3(dot(vd,tu),vd.y,max(.12,-dot(vd,wn)));float near=smoothstep(170.,90.,fd0);
+float gm=1.-smoothstep(.13,.3,texture2D(roughnessMap,vRoughnessMapUv).g);vec2 ub=vMapUv+dv.xy/vec2(mu,mv)/dv.z*.17*near;float gb=1.-smoothstep(.13,.3,texture2D(roughnessMap,ub).g);
+float sh=0.;
+#if NUM_DIR_LIGHTS>0
+{vec3 L=normalize((vec4(directionalLights[0].direction,0.)*viewMatrix).xyz);float lz=dot(L,wn);if(lz>.02){vec2 us=ub+vec2(dot(L,tu),L.y)/vec2(mu,mv)/max(lz,.22)*.17;sh=gm*smoothstep(.13,.3,texture2D(roughnessMap,us).g)*near;}}
+#endif
+float hm=(vMapUv.y-16.*step(8.,vMapUv.y))*12.8;
+// الجير: خامة مصوّرة + ترقيع + رطوبة لتحت
+vec2 wu=vec2((vMapUv.x-floor(vMapUv.x/16.)*16.)*13.6,fW.y);vec3 pl=texture2D(facPl,wu*.31).rgb;float pg=dot(pl,vec3(.333));vec3 wa=diffuseColor.rgb;wa*=mix(1.,clamp(pg/PLAVG,.5,1.5),.85*smoothstep(90.,20.,fd0));
+float big=fbm3(vec3(wu*.17,bid*40.)),md=fbm3(vec3(wu*.9,bid*17.));float pat=smoothstep(.56,.6,md+.12*(big-.5))*step(.35,bid);wa=mix(wa,vec3(.46,.43,.39)*(.75+.5*pg/PLAVG),pat*.5);
+wa*=mix(1.,.62,smoothstep(1.3,.0,hm+1.2*(md-.5))*.9);float st=fn(vec3(wu.x*3.1,wu.y*.11,bid*9.));wa=mix(wa,wa*vec3(.6,.53,.44),smoothstep(.62,.9,st)*(.25+.55*b2));
+vec3 em=totalEmissiveRadiance*step(.5,h1)*1.5;
+// الڤاراج والأبواب في الأرضي
+float dr=0.;if(GARG>.5&&ci.y<.5&&h3<GARP){vec2 a=vec2((cf.x-.5)*mu*.25,hm);float w=mix(1.25,.62,step(GARP*.72,h3)),ht=mix(2.45,2.25,step(GARP*.72,h3));float ins=step(abs(a.x),w)*step(a.y,ht);float fr=step(abs(a.x),w+.09)*step(a.y,ht+.09);
+if(fr>.5){gm=0.;gb=0.;sh=0.;dr=1.;vec3 dc=h2<.28?vec3(.16,.27,.34):h2<.5?vec3(.33,.35,.36):h2<.66?vec3(.12,.25,.17):h2<.84?vec3(.28,.17,.1):vec3(.62,.6,.55);float rb;if(w>1.){float l=fract(a.y*9.5);rb=.55+.6*smoothstep(0.,.45,l)*smoothstep(1.,.55,l);rb*=step(.06,a.y);}else{vec2 pn=abs(fract(vec2(a.x/.62,a.y/.75)*1.)-.5);rb=.8+.3*smoothstep(.40,.37,max(pn.x,pn.y))-.35*step(abs(a.x),.012);}
+float ru=smoothstep(.5,.75,fbm3(vec3(wu*2.1,3.))+.25*smoothstep(.7,.0,a.y));dc=mix(dc,vec3(.2,.085,.04),ru*.55);wa=mix(vec3(.30,.28,.25),dc*rb,ins);wa*=mix(.35,1.,smoothstep(0.,.22,ht-a.y+(1.-ins)))*mix(.5,1.,smoothstep(0.,.12,w-abs(a.x)+(1.-ins)));em*=0.;roughnessFactor=mix(roughnessFactor,.5,ins);}}
+vec3 c=wa;
+if(gm>.02){float see=gb;
+// حاشية الشباك
+vec3 rv=wa*.72;
+// الداخل
+float lv=h1<PERS?mix(.16,.62,h2*h2):2.;float sl=step(lv,cf.y)*step(h1,PERS);vec3 pc=b2<.3?vec3(.70,.68,.62):b2<.5?vec3(.30,.19,.11):b2<.7?vec3(.13,.27,.2):b2<.85?vec3(.45,.46,.46):vec3(.2,.32,.42);if(h3>.9)pc=vec3(.62,.58,.5);float l=fract(fW.y*17.);pc*=(.58+.5*smoothstep(0.,.4,l)*smoothstep(1.,.5,l))*(.85+.3*md);
+vec3 d=vec3(dv.x/(mu*.125),dv.y/(mv*.125),dv.z/3.4);d.xy=mix(d.xy,vec2(.0004),lessThan(abs(d.xy),vec2(.0004)));vec2 bf=fract(ub*4.);vec3 o=vec3(bf*2.-1.,0.);vec3 e=(vec3(sign(d.x),sign(d.y),1.)-o)/d;float k=min(min(e.x,e.y),e.z);vec3 q=o+d*max(k,0.);vec3 rw=mix(mix(vec3(.66,.58,.45),vec3(.5,.58,.56),h2),vec3(.7,.5,.42),step(.8,h3));vec3 ro=k==e.y?(d.y>0.?vec3(.78):vec3(.33,.22,.14)):rw*(k==e.z?.9-.4*step(abs(q.x-.3*h1),.35)*step(q.y,.15):.75);ro*=mix(1.,.32,clamp(q.z,0.,1.));
+float on=step(.56,h2);float day=.05;
+#if NUM_DIR_LIGHTS>0
+day=.07+.05*directionalLights[0].color.r;
+#endif
+ro*=mix(day,mix(.012,1.25,on),fNight);ro*=mix(vec3(1.),vec3(1.,.8,.52),fNight);
+// ستائر
+float cw=mix(.1,.95,h3*h3);float cx=abs(bf.x*2.-1.);float cur=step(1.-cw*.62,cx+.0)*step(h3*1.3,1.2);cur=max(cur,step(.8,h1));float fo=.72+.28*sin(bf.x*90.+sin(bf.y*6.+h1*9.)*1.6);vec3 cc=mix(vec3(.82,.78,.7),mix(vec3(.62,.34,.26),vec3(.42,.52,.58),h1),step(.72,h2))*fo;
+vec3 inD=mix(vec3(.02),cc*.34,cur*(1.-.25*h2));vec3 inE=mix(ro,ro*cc*.55,cur);
+float bars=ci.y<.5?step(.86,abs(fract(cf.x*13.)*2.-1.)):0.;inD=mix(inD,vec3(.05),bars);inE*=1.-bars;
+vec3 gc=mix(inD,pc,sl);vec3 ge=mix(inE,vec3(0.),sl);
+c=mix(wa,mix(rv,gc,see),gm);c*=1.-sh*.62;em=mix(em,ge*see,gm*near);roughnessFactor=mix(roughnessFactor,mix(.07,.7,max(sl,1.-see)),gm);normal=normalize(mix(normal,(viewMatrix*vec4(wn,0.)).xyz,gm*(1.-.0)));}
+diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.25*gm),c,mix(.0,1.,smoothstep(420.,240.,fd0)));totalEmissiveRadiance=em;}`;
 // k: floor أرض | wall حيط | metal معدن | cloth قماش | leaf ورق | shop محل | plain
 function enhance(m, k, name) {
   const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'fx-' + name;
@@ -50,7 +91,7 @@ function enhance(m, k, name) {
     // 6) نفاذ الضو  9) الحافة
     let em = ''; if (k === 'cloth' || k === 'leaf') em += `\n#if NUM_DIR_LIGHTS>0\n{vec3 L=directionalLights[0].direction,V=normalize(vViewPosition);float b=pow(clamp(dot(V,-normalize(L+normal*.35+vec3(1e-5))),0.,1.),${k === 'leaf' ? '2.' : '1.5'}),w=clamp(-dot(normal,L),0.,1.);totalEmissiveRadiance+=x_sss*diffuseColor.rgb*${k === 'leaf' ? 'vec3(1.05,1.15,.35)' : 'vec3(1.1,1.,.9)'}*directionalLights[0].color*(b*${k === 'leaf' ? '.3' : '.3'}+w*.1+.02);}\n#endif`;
     if (k !== 'floor' && k !== 'shop') em += '\n#if NUM_DIR_LIGHTS>0\n{float r=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),4.);totalEmissiveRadiance+=x_rim*r*(diffuseColor.rgb*.6+.08)*directionalLights[0].color*' + ({ wall: '.03', leaf: '.05' }[k] || '.12') + ';}\n#endif';
-    if (k === 'shop') em += SHOP_GL; if (em) R('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + em);
+    if (k === 'shop') em += SHOP_GL; if (FAC.has(name)) { const g = { colon: [1, .3, .3], old: [1, .5, .25], cite: [1, .34, .62], villa: [1, .5, .5], riv: [0, 0, .3], brq: [1, .55, .2] }[name]; s.uniforms.facPl = facPl; f = f.replace('varying vec3 fW;', 'varying vec3 fW;uniform sampler2D facPl;'); em += FAC_GL.replaceAll('PLAVG', '.55').replaceAll('GARG', g[0].toFixed(1)).replaceAll('GARP', g[1].toFixed(2)).replaceAll('PERS', g[2].toFixed(2)); } if (em) R('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + em);
     // 7) انعكاس حقيقي في البرك  8) كوستيك على اللي تحت الما
     if (k === 'floor') R('#include <opaque_fragment>', `
 #if NUM_DIR_LIGHTS>0
