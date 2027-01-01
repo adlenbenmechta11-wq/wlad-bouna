@@ -52,6 +52,7 @@ function island(o, RI, lamps) {
   }
   const put = (r, a, f) => { const dx = Math.cos(a) * r, dz = Math.sin(a) * r, x = o.x + dx, z = o.z + dz, y = islandH(x, z); if (y !== null) f(x, y, z); }, palm = (s, wh = 1) => (x, y, z) => { RI.pm.push([x, y - .05, z, s]); if (wh) bucket('plain').geom(c6, mtx(x, y + .55, z, .42, 1.2, .42), WHITE); }, bush = c => (x, y, z) => { for (let i = 0; i < 4; i++) bucket('hedge').geom(gBall, mtx(x + hash2(x, i) * 1.1 - .5, y + .32 + hash2(i, z) * .25, z + hash2(z, i) * 1.1 - .5, .5 + hash2(i, x) * .35, .5, .5 + hash2(z, i * 3) * .3), col(c)); };
   if (o.sb) { arches(o); for (let i = 0; i < 9; i++) { const a = i * .698 + .2; put(o.mn * .78, a, bush(i % 3 ? '#4f6b32' : '#c27a86')); } for (let i = 0; i < 6; i++) put(o.mn * .88, i * 1.047 + .5, (x, y, z) => { bucket('metal').geom(c6, mtx(x, y + 5, z, .13, 10, .13), col('#2a62b8')); lamps.push([x, y + 2.6, z, i * 1.047]); }); return; }
+  if (hyp(o.x - 51, o.z - 360) < 12) { jwFount(o, put, bush, lamps); return; }
   if (hyp(o.x + 365, o.z - 226) < 14) { hatBig(o, put, bush, palm, lamps); return; }
   if (hyp(o.x + 520, o.z - 451) < 12) { hatIsl(o, put, bush, palm, lamps); return; }
   const r = o.mn - o.sw; if (r < 3.2) { put(.01, 0, (x, y, z) => lamps.push([x, y, z, 0])); return; } if (r < 8) { put(.01, 0, palm(1.05)); for (let i = 0; i < 5; i++) put(r * .62, i * 1.2566, bush(i % 2 ? '#5b7a38' : '#b5485a')); return; }
@@ -69,7 +70,7 @@ function arches(o) {
   flagAt(0, y0, 0, 17, 0); frame3(0, 0);
 }
 function streetMats() {
-  fanMats(); sibMats(); bonaMats(); nahMats(); hatMats();
+  fanMats(); sibMats(); bonaMats(); nahMats(); hatMats(); jwarMats();
   const t = tex(canvas(256, 64, g => { for (const [x, c] of [[0, '#b3222b'], [128, '#e9e5dc']]) { g.fillStyle = c; g.fillRect(x, 0, 128, 64); } for (let i = 0; i < 900; i++) { const a = R01(i), b = R01(i + 5000), c = R01(i + 9000); g.fillStyle = `rgba(${c < .5 ? '96,90,82' : '150,142,128'},${.08 + c * .3})`; g.fillRect(a * 256, b * 64, 1 + c * 9, 1 + R01(i + 77) * 4); } g.fillStyle = 'rgba(60,54,48,.55)'; for (const x of [0, 62, 126, 190, 254]) g.fillRect(x, 0, 2, 64); })); t.wrapS = T.RepeatWrapping; t.wrapT = T.ClampToEdgeWrapping; const like = m => { const q = new T.MeshStandardMaterial({ map: m, normalMap: mats.stone.normalMap, roughnessMap: mats.stone.roughnessMap, roughness: 1, vertexColors: true, side: T.DoubleSide, envMapIntensity: .6 }); enhance(q, 'wall', 'stone'); return q; }; mats.kerb = like(t);
   { const r = tex(canvas(512, 192, g => { g.clearRect(0, 0, 512, 192); g.strokeStyle = '#fff'; g.lineWidth = 7; for (let i = 0; i <= 22; i++) { const x = 4 + i * 22.9; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 192); g.stroke(); } g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 9); g.fillRect(0, 183, 512, 9); g.fillRect(0, 128, 512, 6); g.lineWidth = 5; for (let i = 0; i < 11; i++) { g.beginPath(); g.arc(27 + i * 45.8, 156, 17, 0, 7); g.stroke(); } })); mats.rail = new T.MeshStandardMaterial({ map: r, alphaTest: .4, side: T.DoubleSide, roughness: .5, vertexColors: true }); }
   const s = TX['scrub.jpg'], gr = tex(canvas(512, 512, g => { g.drawImage(s, 0, 0, 512, 512); g.globalCompositeOperation = 'color'; g.fillStyle = '#7f9450'; g.fillRect(0, 0, 512, 512); })); gr.wrapS = gr.wrapT = T.RepeatWrapping; mats.lawn = like(gr); mats.hedge ||= mats.lawn;
