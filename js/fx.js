@@ -105,10 +105,10 @@ if(fPud>.01){vec3 V=normalize(vViewPosition);float fr=.05+.95*pow(1.-clamp(dot(n
 // داخل المحل: غرفة محسوبة خلف الزجاج، بلا أي مجسم زايد
 const SHOP_GL = `
 {float gl=1.-smoothstep(.13,.3,texture2D(roughnessMap,vRoughnessMapUv).g);float id=floor(vMapUv.x*16.);float r1=fh(vec3(id,3.,1.)),r2=fh(vec3(id,7.,2.)),r3=fh(vec3(id,1.,9.));
-if(r1<.2&&vMapUv.y<.7){float l=fract(fW.y*9.);vec3 sh=mix(vec3(.42,.44,.45),vec3(.24,.33,.36),step(.5,r2))*(.62+.5*smoothstep(0.,.5,l)*smoothstep(1.,.6,l));sh*=1.-.35*x_noise*smoothstep(.45,.8,fn0s(fW));float in0=step(.06,fract(vMapUv.x*16.))*step(fract(vMapUv.x*16.),.94);diffuseColor.rgb=mix(diffuseColor.rgb,sh,in0);totalEmissiveRadiance*=1.-in0;gl*=1.-in0;}
+float sq=step(distance(fW.xz,vec2(-64.,-88.)),78.);if(r1<.2&&sq<.5&&vMapUv.y<.7){float l=fract(fW.y*9.);vec3 sh=mix(vec3(.42,.44,.45),vec3(.24,.33,.36),step(.5,r2))*(.62+.5*smoothstep(0.,.5,l)*smoothstep(1.,.6,l));sh*=1.-.35*x_noise*smoothstep(.45,.8,fn0s(fW));float in0=step(.06,fract(vMapUv.x*16.))*step(fract(vMapUv.x*16.),.94);diffuseColor.rgb=mix(diffuseColor.rgb,sh,in0);totalEmissiveRadiance*=1.-in0;gl*=1.-in0;}
 if(gl>.02&&distance(cameraPosition,fW)<140.){vec3 n=normalize(cross(dFdx(fW),dFdy(fW)));vec3 vd=normalize(fW-cameraPosition);if(dot(n,vd)>0.)n=-n;vec3 t=normalize(vec3(n.z,0.,-n.x));vec3 d=vec3(dot(vd,t)/2.2,vd.y/2.1,max(.002,-dot(vd,n)/4.));d.xy=mix(d.xy,vec2(.0004),lessThan(abs(d.xy),vec2(.0004)));vec3 o=vec3(fract(vMapUv.x*16.)*2.-1.,(vMapUv.y/.72)*2.-1.,0.);vec3 e=(vec3(sign(d.x),sign(d.y),1.)-o)/d;float k=min(min(e.x,e.y),e.z);vec3 h=o+d*k;
 vec3 wall=mix(vec3(.62,.52,.38),vec3(.42,.5,.5),r2)*(.55+.45*r3),c;if(k==e.z){vec2 q=vec2(h.x*7.,(h.y+1.)*3.);vec2 i=floor(q),g=fract(q);float w=fh(vec3(i,id));vec3 pr=mix(mix(vec3(.75,.2,.14),vec3(.85,.65,.22),fract(w*7.)),mix(vec3(.2,.42,.33),vec3(.82,.8,.72),fract(w*13.)),fract(w*29.));float b=step(.12,g.x)*step(g.x,.55+.4*w)*step(.1,g.y)*step(g.y,.35+.5*w);c=mix(wall*.6*(g.y<.07?1.6:1.),pr,b*step(h.y,.62));}else if(k==e.y){c=d.y>0.?vec3(.7)+3.2*step(abs(h.x),.5)*step(.35,abs(fract(h.z*2.)-.5)):mix(vec3(.46,.4,.33),vec3(.24,.2,.17),mod(floor(h.x*5.)+floor(h.z*9.),2.));}else{vec2 q=vec2(h.z*8.,(h.y+1.)*3.);float w=fh(vec3(floor(q),id+4.));c=mix(wall*.75,vec3(.8,.6+.3*w,.35)*(.5+.5*w),step(.15,fract(q.x))*step(fract(q.y),.3+.5*w)*step(h.y,.5));}
-c*=mix(1.,.35,h.z);float on=step(.3,r3);
+c*=mix(1.,.35,h.z);float on=max(sq,step(.3,r3));
 #if NUM_DIR_LIGHTS>0
 c*=mix(.2+.05*directionalLights[0].color.r,mix(.03,1.5,on),fNight)+.16*on;
 #endif
